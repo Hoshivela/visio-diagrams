@@ -1,0 +1,88 @@
+{
+  "schema": "visio.diagram/1.0",
+  "page": {
+    "title": "变更请求审核"
+  },
+  "layout": {
+    "direction": "down"
+  },
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "terminator",
+      "text": "开始",
+      "fill": "#E7EFF6",
+      "fontSize": 12
+    },
+    {
+      "id": "submit",
+      "text": "提交变更请求",
+      "fill": "#E7EFF6",
+      "fontSize": 12
+    },
+    {
+      "id": "review",
+      "kind": "diamond",
+      "text": "审核通过？",
+      "fill": "#FFF1D2",
+      "fontSize": 12
+    },
+    {
+      "id": "publish",
+      "text": "登记并发布变更",
+      "fill": "#E4F2E7",
+      "fontSize": 12
+    },
+    {
+      "id": "return",
+      "text": "退回并说明原因",
+      "fill": "#FAE9E5",
+      "fontSize": 12
+    },
+    {
+      "id": "end",
+      "kind": "terminator",
+      "text": "结束",
+      "fill": "#E7EFF6",
+      "fontSize": 12
+    }
+  ],
+  "edges": [
+    {
+      "id": "begin",
+      "from": "start",
+      "to": "submit"
+    },
+    {
+      "id": "request",
+      "from": "submit",
+      "to": "review"
+    },
+    {
+      "id": "approved",
+      "from": "review",
+      "to": "publish",
+      "fromPort": "left",
+      "text": "通过",
+      "fontSize": 11
+    },
+    {
+      "id": "denied",
+      "from": "review",
+      "to": "return",
+      "fromPort": "right",
+      "text": "退回",
+      "fontSize": 11
+    },
+    {
+      "id": "done",
+      "from": "publish",
+      "to": "end"
+    },
+    {
+      "id": "closed",
+      "from": "return",
+      "to": "end"
+    }
+  ]
+}

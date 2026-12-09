@@ -1,93 +1,68 @@
 # Visio 技术方案制图 / visio-diagrams
 
-## v1.0.1 正式版 · Windows x64
+## v1.1.0 · 第二研发基线
 
-用自然语言描述业务流程，生成可在 Microsoft Visio 中编辑的单页 VSDX。正式验收已覆盖顺序流程和单判断分流终止流程。架构图、关系图、横向与纵向泳道已有制图入口，正式业务用例仍待扩充。
+visio-diagrams 将自然语言制图需求交给 AI Agent 整理为结构化输入，在 Windows 本地生成可在 Microsoft Visio 中编辑的原生 VSDX。图中的形状、文字和连接线可继续编辑；生成结果仍需根据原始需求和目标展示尺寸检查。
 
-[下载 Windows 无示例安装包](https://github.com/Hoshivela/visio-diagrams/releases/download/v1.0.1/visio-diagrams-v1.0.1.zip) · [SHA-256 校验文件](https://github.com/Hoshivela/visio-diagrams/releases/download/v1.0.1/visio-diagrams-v1.0.1.zip.sha256) · [安装与使用说明](releases/v1.0.1/visio-diagrams/README.md)
+当前源码的产品与 Skill 版本为 **1.1.0**，布局内核为 **1.5.0rc16**。本版本已在多种 Agent 环境中开展制图兼容性测试；不同宿主的执行效率、异常恢复能力和输出质量仍有差异。此处提供研发基线源码，不代表已发布新的 GitHub Release 安装资产。
 
-完整解压 ZIP，双击 **Install.cmd**，选择自己使用的 Agent。安装器提供 Codex、Claude Code、Cursor、Gemini CLI、WorkBuddy、DeepSeek Harness（DSH）和豆包工作七个预设。也可从仓库运行 `releases/v1.0.1/Install.cmd`。已安装 v1.0.0 的用户使用同一入口升级。
+## 支持的图与能力
 
-**豆包工作**用户请先在 Windows 客户端的工作模式中启动一次本地任务，然后在安装菜单选 **9**。如有多个配置，选择当前任务对应的目录。完成登记后，在同一配置新建任务并描述制图需求。豆包客户端从自然语言请求到首张图的完整流程仍待实机验证。[豆包工作技能目录说明](https://docs.volcengine.com/docs/agent-toolkit/force-skill-installation-guide?lang=zh)
+- 业务流程图、关系图、分组系统架构图，以及使用通用形状表达的网络拓扑图。
+- 横向和纵向原生泳道图，支持逻辑泳道输入和既有定位输入。
+- 根据节点、关系与布局意图进行自动布局；可表达分组内排列、组间相对位置、部分区域等跨度和边界对齐约束。复杂约束不保证都能求解。
+- 自动正交布线、标签布置、页面与文字可读性诊断，以及 G1–G5 交付质量检查。原生 Visio 检查、业务核对和人工视觉评价分别结算。
+- 默认使用单画布；仅在用户明确授权时分页，跨页关系使用配对引脚。
 
-适用于 Windows 10/11 x64，内含私有 Python 3.14.10。普通图需要可用的字体与基本流程图模具，原生编辑核验需要桌面 Visio。制图内核版本为 `1.5.0rc6`。项目采用 MIT 许可证，随包的 Python 及其组件保留原有许可。[MIT 许可证](LICENSE)
+## 安装条件
 
-## 历史开发预览版
+需要 Windows x64、Python 3.11 或更新版本、能够覆盖图中文字的字体，以及本机可读取的 Visio 基本流程图模具 `BASFLO_M.VSSX`。桌面打开、编辑、保存、重开与导出验证需要可用的 Microsoft Visio 和 `pywin32`；原生泳道还需要 `Pillow` 和跨职能流程图模具 `XFUNC_M.VSSX`。模具、字体和 Visio 不随源码分发。完整说明见 [Skill 安装与使用](01-auto_visio/agent-trial/standard-skill/README.md)。
 
-**v0.2.0-dev.2 · 开发预览版**
+根目录包含与本源码构建对应的标准 Skill。可将整个仓库放入支持 Agent Skills 的宿主发现目录，在新会话中调用 `visio-diagrams`；也可按宿主要求安装下述构建包。WorkBuddy 使用单独构建的 WorkBuddy 包。
 
-把中文技术需求整理为可编辑的 Visio 图。默认 Python 直接写入 VSDX：原生形状、
-基本流程母版、真正胶合的连接线，以及可复查的生成报告。适合人工组织的架构、
-接口与流程图；这不是任意复杂图的全自动布局器。
+## 构建和使用
 
-**依赖区别：**生成阶段需要 Python 3 与本地基本流程 VSSX，不启动 Office；
-真实打开验收和 PNG 导出需要 Windows 桌面 Visio。模具和字体不随本包分发。
-现有默认模具路径是中文 Office16；其他位置使用 `--stencil`。
-
-## 安装和使用
-
-从 [GitHub Release](https://github.com/mewlabsx/visio-diagrams/releases/tag/v0.2.0-dev.2)
-下载 `visio-diagrams-v0.2.0-dev.2.zip`，把包中的 `visio-diagrams/` 解压到
-当前 Agent 的 skills 目录。例如 Codex 的用户目录是 `~/.codex/skills/`。
-也可将本仓库克隆为 skills 目录中的 `visio-diagrams` 文件夹。
-
-在 skill 目录下运行：
+在仓库根目录运行；输出目录应是新的空目录：
 
 ```powershell
-python -X utf8 scripts/render_native.py assets/folded-flow-example.json C:\work\diagram.vsdx
-# 模具不在默认位置时：
-python -X utf8 scripts/render_native.py assets/folded-flow-example.json C:\work\diagram.vsdx --stencil C:\resources\BASFLO_M.VSSX
+python -B 01-auto_visio/agent-trial/package_skill.py build/v1.1.0
 ```
 
-输出 `.vsdx`、`.planned.json`、`.validation.json`，拒绝覆盖旧输出。
-默认不会生成 PNG；安装了 Visio 时另行验收并导出：
+命令生成标准 Skill、WorkBuddy 和源码 ZIP 及 SHA-256 清单。将标准包完整解压到所用 Agent 的技能目录，或将 WorkBuddy 包导入其技能界面。安装后保留完整目录，并在新会话中让宿主加载 `SKILL.md`。
+
+也可以从本仓库根目录直接检查环境并运行普通图示例：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/validate-vsdx.ps1 -Vsdx C:\work\diagram.vsdx -Report C:\work\diagram.visio-validation.json -PreviewPath C:\work\diagram.png
+$skill = (Resolve-Path .\SKILL.md).Path
+$run = (Resolve-Path .\scripts\run.py).Path
+$spec = (Resolve-Path .\01-auto_visio\visio-diagrams\examples\intent-flow.json).Path
+$outDir = Join-Path $env:TEMP ('visio-example-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $outDir | Out-Null
+python -B -X utf8 $run check core --output-dir $outDir
+python -B -X utf8 $run guarded --skill-file $skill core $spec (Join-Path $outDir 'flow.vsdx')
 ```
 
-COM 自动化可能阻塞，请在受限时长的外层进程中执行。旧 COM 生成后端通过
-`scripts/render-visio.ps1 -Backend com` 显式选择。
+应先确认环境检查结果，再根据实际回执判断生成和交付状态。泳道使用 `guarded --skill-file <SKILL.md> swimlane ...`；结构、语义布局字段和分页授权见 [输入格式](references/input-format.md)。受保护入口的 `EXECUTED` 仅表示执行过子流程，并不等于图纸通过验收。
 
-## 能力与当前边界
+## 自动化测试
 
-- 支持基本矩形、菱形、开始/结束、椭圆、文字与原生连接线；固定字号，优先重排而非缩字。
-- 支持显式成组排线、受限局部调整、两列折排、人工固定路线与离线几何检查。
-- 当前开发版支持显式 parent 的原生嵌套容器与派生几何；仍无泳道、任意复杂母版或完整 UML。旧版 0.1 包不含此能力。
-- 局部规划器上限为 40 节点 / 80 连线；复杂架构可能需要人工位置和路线。
-- GENERATED、离线 structure.PASS、真实 Visio 验收、视觉审查分别报告。
-- 字号按输入写入；尚无最终插图宽高与有效字号的自动检查，大图不应直接缩入 A4 正文。
-- 仅在本机 Visio 环境验证过所列样例，跨版本兼容与任意编辑行为仍待验证。
-- Archify 集成保留为实验性入口，不包含 Archify，不计入完整通过的能力声明。
-
-图型识别、需求澄清、重复结构及局部让步规则见 [diagram-planning.md](references/diagram-planning.md)。这是 Agent 工作流更新，不代表新增矩阵/模板自动布局或时序/泳道生成后端。
-
-规则见 [SKILL.md](SKILL.md)，输入与后端细节见
-[schema.md](references/schema.md) 和 [python-backend.md](references/python-backend.md)。
-
-## 测试与示例
+安装现有测试工具 `pytest` 后，可在仓库根目录以 UTF-8 模式运行源码与 Skill 回归：
 
 ```powershell
-python -X utf8 -m unittest discover -s scripts -p "test_*.py"
+python -B -X utf8 -m pytest -q 01-auto_visio/visio-diagrams/scripts 01-auto_visio/agent-trial/tests
 ```
 
-当前开发版本机 71 项回归测试通过，未跳过；另有三层容器与 25 节点/37 条自动路线样例真实验收。部分写入器测试需本地 VSSX；资源缺失时跳过，
-不能把跳过描述成已验证。六类基础样例与两张复杂 Kubernetes 图已做本机 Visio
-真实验收和预览检查；代表节点移动测试不覆盖所有编辑场景。
+历史 v1.0.1 安装器测试需要旧版 `1.5.0rc6` 独立内核 ZIP 及其配套清单；若当前 Git 历史不含该旧版源码，可将环境变量 `VISIO_LEGACY_CORE_ZIP` 指向已有的历史 ZIP。没有该夹具时应单独记录历史测试未完成，不能据此推断当前生成通过或失败。依赖 Visio、模具或其他环境的测试可能按实际条件跳过。
 
-复杂图与说明在 [examples/k8s-complex](https://github.com/mewlabsx/visio-diagrams/tree/main/examples/k8s-complex)，
-可编辑文件与 PNG 也单独打包为 Release 的 examples ZIP。公开样例不来自任何真实集群。
+## 当前边界
+
+- 部分泳道图调用条件下存在字号诊断异常。
+- 无向连接的原生表达尚不完善；网络物理链路可能带有箭头，应对照业务要求核验。
+- 高密度架构图仍可能出现空间组织、布线或标签归属问题；部分复杂指定布局约束尚无法完整表达或求解。
+- 技术门禁通过不能替代业务核对、实际 Visio 编辑和人工视觉审查。未执行或证据不足的检查不能视为通过。
+
+更多使用细节见 [SKILL.md](SKILL.md)、[能力矩阵](docs/TOOL-CAPABILITY-MATRIX.md)、[版本兼容说明](docs/TOOL-VERSION-COMPATIBILITY.md)和 [更新记录](CHANGELOG.md)。项目代码采用 [MIT 许可证](LICENSE)。历史 v1.0.1 安装包仍可从 [GitHub Release](https://github.com/Hoshivela/visio-diagrams/releases/tag/v1.0.1) 获取，与本研发基线不是同一构建。
 
 ## English
 
-This preview generates editable native VSDX with Python. It requires Python 3 and a local basic
-flowchart VSSX resource, but does not start Office during generation. Windows desktop Visio is
-required for native acceptance checks and PNG export. Stencils and fonts are not distributed.
-
-It supports basic shapes, glued connectors, explicit grouped routes, bounded local layout and
-authored fixed routes. It is not a general automatic diagram layout engine. The 0.2 development preview adds explicit
-native containment and bounded shared-port routing; the published 0.1 package does not include them.
-Swimlanes, arbitrary complex masters and cross-version guarantees are not implemented or accepted.
-Generation, structural checks, Visio acceptance and visual review are separate evidence layers.
-
-新规划规则完成16组作者场景自检，尚未独立Agent前向验证或真实提问工具交互；71项渲染回归不代替规则交互验证。见 [规则走查](https://github.com/mewlabsx/visio-diagrams/blob/v0.2.0-dev.2/examples/planning-policy/acceptance.md)。
+visio-diagrams turns structured requirements prepared by an AI agent into editable native Visio VSDX diagrams on Windows. It supports flowcharts, grouped architecture diagrams, relationship diagrams and horizontal or vertical swimlanes. Layout constraints, orthogonal routing and automated checks have bounded coverage; dense diagrams, undirected network links and some swimlane inputs still require particular care. See the Chinese instructions above for prerequisites, building, use and current limitations.

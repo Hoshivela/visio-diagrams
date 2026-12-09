@@ -1,0 +1,80 @@
+{
+  "page": {
+    "width": 18.85,
+    "height": 9.65
+  },
+  "left": 0.18,
+  "right": 18.67,
+  "headerRight": 1.8,
+  "lanes": [
+    {
+      "id": "health",
+      "title": "系统自检",
+      "top": 0.82,
+      "bottom": 2.43,
+      "members": [
+        "selfcheck",
+        "available",
+        "investigate"
+      ],
+      "fill": "#F4F7FA",
+      "headerFill": "#DDE8EF"
+    },
+    {
+      "id": "seed",
+      "title": "种子机管理",
+      "top": 2.43,
+      "bottom": 4.0,
+      "members": [
+        "catalog",
+        "supply"
+      ],
+      "fill": "#F1F7F6",
+      "headerFill": "#D1E8E3"
+    },
+    {
+      "id": "plans",
+      "title": "部署升级方案管理",
+      "top": 4.0,
+      "bottom": 5.65,
+      "members": [
+        "bundle",
+        "cluster",
+        "plans",
+        "records"
+      ],
+      "fill": "#F3F6FA",
+      "headerFill": "#D7E5F1"
+    },
+    {
+      "id": "deploy",
+      "title": "部署执行",
+      "top": 5.65,
+      "bottom": 7.62,
+      "members": [
+        "network",
+        "os",
+        "conflicts",
+        "deploy_plan",
+        "deploy"
+      ],
+      "fill": "#EFF6F9",
+      "headerFill": "#CFE5ED"
+    },
+    {
+      "id": "upgrade",
+      "title": "升级执行",
+      "top": 7.62,
+      "bottom": 9.47,
+      "members": [
+        "select_upgrade",
+        "compare",
+        "upgrade_plan",
+        "backup",
+        "upgrade"
+      ],
+      "fill": "#F4F6F1",
+      "headerFill": "#DAE6D1"
+    }
+  ]
+}

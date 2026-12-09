@@ -1,0 +1,480 @@
+{
+  "schema": "visio.diagram/1.0",
+  "page": {
+    "width": 18.85,
+    "height": 9.65,
+    "title": "一体化部署与升级工作流程",
+    "titleFontSize": 21
+  },
+  "layout": {
+    "mode": "positioned"
+  },
+  "nodes": [
+    {
+      "id": "selfcheck",
+      "kind": "terminator",
+      "text": "执行系统自检",
+      "fontSize": 14,
+      "fill": "#DBEBEC",
+      "position": {
+        "x": 2.525,
+        "y": 1.28
+      },
+      "size": {
+        "width": 2.65,
+        "height": 0.69
+      }
+    },
+    {
+      "id": "available",
+      "kind": "diamond",
+      "text": "系统状态可用？",
+      "fontSize": 13.5,
+      "fill": "#FFF0CC",
+      "position": {
+        "x": 6.94,
+        "y": 1.105
+      },
+      "size": {
+        "width": 2.42,
+        "height": 1.04
+      }
+    },
+    {
+      "id": "investigate",
+      "kind": "box",
+      "text": "排查自检未通过的原因",
+      "fontSize": 13,
+      "fill": "#FAE9DC",
+      "position": {
+        "x": 10.86,
+        "y": 1.28
+      },
+      "size": {
+        "width": 3.18,
+        "height": 0.69
+      }
+    },
+    {
+      "id": "catalog",
+      "kind": "box",
+      "text": "维护种子机基础信息\n主机管理、产品管理、存储资源管理、业务系统管理",
+      "fontSize": 12.5,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 5.74,
+        "y": 2.755
+      },
+      "size": {
+        "width": 4.82,
+        "height": 0.92
+      }
+    },
+    {
+      "id": "supply",
+      "kind": "box",
+      "text": "提供方案编制所需的资源信息",
+      "fontSize": 12.5,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 10.86,
+        "y": 2.83
+      },
+      "size": {
+        "width": 3.18,
+        "height": 0.77
+      }
+    },
+    {
+      "id": "bundle",
+      "kind": "box",
+      "text": "按需组配部署或升级服务包、软件包\n数据库、容器云、综合智能管理平台",
+      "fontSize": 12,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 10.685,
+        "y": 4.285
+      },
+      "size": {
+        "width": 3.53,
+        "height": 1.08
+      }
+    },
+    {
+      "id": "cluster",
+      "kind": "box",
+      "text": "初始配置目标集群",
+      "fontSize": 13.5,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 6.76,
+        "y": 4.415
+      },
+      "size": {
+        "width": 2.78,
+        "height": 0.82
+      }
+    },
+    {
+      "id": "plans",
+      "kind": "box",
+      "text": "形成部署方案和升级方案",
+      "fontSize": 13,
+      "fill": "#DFEAF5",
+      "position": {
+        "x": 2.42,
+        "y": 4.415
+      },
+      "size": {
+        "width": 2.86,
+        "height": 0.82
+      }
+    },
+    {
+      "id": "records",
+      "kind": "box",
+      "text": "后台方案执行记录\n保存过程日志及执行结果",
+      "fontSize": 12.5,
+      "fill": "#DDEBE9",
+      "position": {
+        "x": 14.72,
+        "y": 4.315
+      },
+      "size": {
+        "width": 2.82,
+        "height": 1.02
+      }
+    },
+    {
+      "id": "network",
+      "kind": "box",
+      "text": "检查目标网络环境\nIP 可达性、防火墙、通信条件等",
+      "fontSize": 12,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 2.485,
+        "y": 6.04
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.19
+      }
+    },
+    {
+      "id": "os",
+      "kind": "box",
+      "text": "检查目标操作系统\n种类、版本、CPU、内存\n磁盘空间及必需的系统库或软件",
+      "fontSize": 12,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 5.555,
+        "y": 6.04
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.19
+      }
+    },
+    {
+      "id": "conflicts",
+      "kind": "box",
+      "text": "检测任务冲突\n确认没有相同任务正在执行后继续",
+      "fontSize": 12,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 8.625,
+        "y": 6.04
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.19
+      }
+    },
+    {
+      "id": "deploy_plan",
+      "kind": "box",
+      "text": "自动化部署规划\n为目标服务器设置标签",
+      "fontSize": 12,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 11.695,
+        "y": 6.04
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.19
+      }
+    },
+    {
+      "id": "deploy",
+      "kind": "box",
+      "text": "执行自动化部署",
+      "fontSize": 13,
+      "fill": "#DCECF2",
+      "position": {
+        "x": 14.765,
+        "y": 6.04
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.19
+      }
+    },
+    {
+      "id": "select_upgrade",
+      "kind": "box",
+      "text": "选择升级方案及目标环境\n选取已部署且需要升级的环境",
+      "fontSize": 12,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 2.485,
+        "y": 7.985
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.12
+      }
+    },
+    {
+      "id": "compare",
+      "kind": "box",
+      "text": "比对目标环境版本\n检测当前运行状态",
+      "fontSize": 12,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 5.555,
+        "y": 7.985
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.12
+      }
+    },
+    {
+      "id": "upgrade_plan",
+      "kind": "box",
+      "text": "自动化升级规划",
+      "fontSize": 12.5,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 8.625,
+        "y": 7.985
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.12
+      }
+    },
+    {
+      "id": "backup",
+      "kind": "box",
+      "text": "备份目标环境的数据及文件",
+      "fontSize": 12,
+      "fill": "#FFFFFF",
+      "position": {
+        "x": 11.695,
+        "y": 7.985
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.12
+      }
+    },
+    {
+      "id": "upgrade",
+      "kind": "box",
+      "text": "执行自动化升级",
+      "fontSize": 13,
+      "fill": "#E3EDD9",
+      "position": {
+        "x": 14.765,
+        "y": 7.985
+      },
+      "size": {
+        "width": 2.73,
+        "height": 1.12
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "selfcheck-available",
+      "from": "selfcheck",
+      "to": "available",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "available-investigate",
+      "from": "available",
+      "to": "investigate",
+      "fromPort": "right",
+      "toPort": "left",
+      "text": "未通过",
+      "fontSize": 11.5
+    },
+    {
+      "id": "available-catalog",
+      "from": "available",
+      "to": "catalog",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "text": "通过",
+      "fontSize": 11.5
+    },
+    {
+      "id": "catalog-supply",
+      "from": "catalog",
+      "to": "supply",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "supply-bundle",
+      "from": "supply",
+      "to": "bundle",
+      "fromPort": "bottom",
+      "toPort": "top"
+    },
+    {
+      "id": "bundle-cluster",
+      "from": "bundle",
+      "to": "cluster",
+      "fromPort": "left",
+      "toPort": "right"
+    },
+    {
+      "id": "cluster-plans",
+      "from": "cluster",
+      "to": "plans",
+      "fromPort": "left",
+      "toPort": "right"
+    },
+    {
+      "id": "plans-network",
+      "from": "plans",
+      "to": "network",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "text": "部署方案",
+      "fontSize": 11.5
+    },
+    {
+      "id": "plans-select_upgrade",
+      "from": "plans",
+      "to": "select_upgrade",
+      "fromPort": "left",
+      "toPort": "left",
+      "route": [
+        [
+          2.42,
+          4.825
+        ],
+        [
+          2.06,
+          4.825
+        ],
+        [
+          2.06,
+          8.545
+        ],
+        [
+          2.485,
+          8.545
+        ]
+      ]
+    },
+    {
+      "id": "network-os",
+      "from": "network",
+      "to": "os",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "os-conflicts",
+      "from": "os",
+      "to": "conflicts",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "conflicts-deploy_plan",
+      "from": "conflicts",
+      "to": "deploy_plan",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "deploy_plan-deploy",
+      "from": "deploy_plan",
+      "to": "deploy",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "select_upgrade-compare",
+      "from": "select_upgrade",
+      "to": "compare",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "compare-upgrade_plan",
+      "from": "compare",
+      "to": "upgrade_plan",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "upgrade_plan-backup",
+      "from": "upgrade_plan",
+      "to": "backup",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "backup-upgrade",
+      "from": "backup",
+      "to": "upgrade",
+      "fromPort": "right",
+      "toPort": "left"
+    },
+    {
+      "id": "deploy-records",
+      "from": "deploy",
+      "to": "records",
+      "fromPort": "top",
+      "toPort": "bottom",
+      "text": "部署日志及结果",
+      "fontSize": 11.5
+    },
+    {
+      "id": "upgrade-records",
+      "from": "upgrade",
+      "to": "records",
+      "fromPort": "right",
+      "toPort": "right",
+      "text": "升级日志及结果",
+      "fontSize": 11.5,
+      "route": [
+        [
+          17.495,
+          8.545
+        ],
+        [
+          18.21,
+          8.545
+        ],
+        [
+          18.21,
+          4.825
+        ],
+        [
+          17.54,
+          4.825
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "visio.diagram/1.0",
+  "page": {"title": "监测事件归档与通知"},
+  "layout": {"direction": "down"},
+  "nodes": [
+    {"id": "telemetry", "text": "接收监测事件", "fontSize": 12, "fill": "#E7EFF6"},
+    {"id": "inspection", "text": "定时巡检", "fontSize": 12, "fill": "#E7EFF6"},
+    {"id": "classify", "text": "分类与去重", "fontSize": 12},
+    {"id": "normalize", "text": "规范告警记录", "fontSize": 12},
+    {"id": "audit", "text": "审计来源", "fontSize": 12},
+    {"id": "digest", "text": "汇总关联事件", "fontSize": 12},
+    {"id": "archive", "text": "归档和校验", "fontSize": 12, "fill": "#E2F2E9"},
+    {"id": "publish", "text": "发布值守通知", "fontSize": 12, "fill": "#E2F2E9"}
+  ],
+  "edges": [
+    {"id": "events", "from": "telemetry", "to": "classify", "text": "提交事件"},
+    {"id": "findings", "from": "inspection", "to": "classify", "text": "提交巡检结果"},
+    {"id": "standardize", "from": "classify", "to": "normalize", "text": "传递告警"},
+    {"id": "source-audit", "from": "classify", "to": "audit", "text": "核对上报来源"},
+    {"id": "correlate", "from": "normalize", "to": "digest", "text": "汇整设备上报的跨区域告警并生成可追溯的关联摘要", "fontSize": 12},
+    {"id": "inspection-context", "from": "inspection", "to": "digest", "text": "补充巡检上下文"},
+    {"id": "retain-audit", "from": "audit", "to": "archive", "text": "写入审计凭据"},
+    {"id": "retain-digest", "from": "digest", "to": "archive", "text": "存档摘要"},
+    {"id": "notify", "from": "archive", "to": "publish", "text": "发送归档结果"},
+    {"id": "attach", "from": "normalize", "to": "publish", "text": "附上告警明细"}
+  ]
+}

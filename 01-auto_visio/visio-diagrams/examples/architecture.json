@@ -1,0 +1,170 @@
+{
+  "schema": "visio.diagram/1.0",
+  "page": {
+    "width": 11.5,
+    "height": 7,
+    "title": "任务平台与数据服务"
+  },
+  "layout": {
+    "mode": "positioned"
+  },
+  "nodes": [
+    {
+      "id": "platform",
+      "kind": "container",
+      "text": "任务平台",
+      "fill": "#F1F5FA",
+      "bold": true,
+      "padding": 0.24
+    },
+    {
+      "id": "execution",
+      "kind": "container",
+      "parent": "platform",
+      "text": "执行子系统",
+      "fill": "#E6EFF9",
+      "bold": true,
+      "padding": 0.26
+    },
+    {
+      "id": "data",
+      "kind": "container",
+      "text": "数据服务域",
+      "fill": "#F0F6EC",
+      "bold": true
+    },
+    {
+      "id": "gateway",
+      "parent": "execution",
+      "text": "任务入口",
+      "position": {
+        "x": 1.4,
+        "y": 2.65
+      },
+      "size": {
+        "width": 1.9,
+        "height": 0.75
+      },
+      "fontSize": 12
+    },
+    {
+      "id": "worker",
+      "parent": "execution",
+      "text": "执行器",
+      "position": {
+        "x": 1.4,
+        "y": 4.6
+      },
+      "size": {
+        "width": 1.9,
+        "height": 0.75
+      },
+      "fontSize": 12
+    },
+    {
+      "id": "audit",
+      "parent": "platform",
+      "text": "审计采集器",
+      "position": {
+        "x": 4.45,
+        "y": 4.6
+      },
+      "size": {
+        "width": 1.9,
+        "height": 0.75
+      },
+      "fontSize": 12
+    },
+    {
+      "id": "queue",
+      "kind": "ellipse",
+      "parent": "data",
+      "text": "任务队列",
+      "position": {
+        "x": 8,
+        "y": 2.55
+      },
+      "size": {
+        "width": 2.25,
+        "height": 0.95
+      },
+      "fontSize": 12
+    },
+    {
+      "id": "store",
+      "parent": "data",
+      "text": "任务存储",
+      "position": {
+        "x": 8,
+        "y": 4.6
+      },
+      "size": {
+        "width": 2.25,
+        "height": 0.75
+      },
+      "fontSize": 12
+    },
+    {
+      "id": "note",
+      "kind": "text",
+      "text": "虚线表示异步写入",
+      "position": {
+        "x": 7.7,
+        "y": 5.88
+      },
+      "size": {
+        "width": 2.85,
+        "height": 0.42
+      },
+      "fontSize": 10
+    }
+  ],
+  "edges": [
+    {
+      "id": "enqueue",
+      "from": "gateway",
+      "to": "queue",
+      "fromPort": "right",
+      "toPort": "left",
+      "text": "入队",
+      "fontSize": 11
+    },
+    {
+      "id": "dispatch",
+      "from": "gateway",
+      "to": "worker",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "text": "分发",
+      "fontSize": 11
+    },
+    {
+      "id": "log",
+      "from": "worker",
+      "to": "audit",
+      "fromPort": "right",
+      "toPort": "left",
+      "text": "事件",
+      "fontSize": 11
+    },
+    {
+      "id": "consume",
+      "from": "queue",
+      "to": "store",
+      "fromPort": "bottom",
+      "toPort": "top",
+      "text": "持久化",
+      "fontSize": 11
+    },
+    {
+      "id": "archive",
+      "from": "audit",
+      "to": "store",
+      "fromPort": "right",
+      "toPort": "left",
+      "text": "异步归档",
+      "fontSize": 11,
+      "dashed": true
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema": "visio.diagram/1.0",
+  "page": {
+    "title": "接口网关调用链"
+  },
+  "layout": {
+    "direction": "right"
+  },
+  "nodes": [
+    {
+      "id": "gateway",
+      "text": "接口网关",
+      "fontSize": 12,
+      "bold": true,
+      "fill": "#EBF2FA"
+    },
+    {
+      "id": "auth",
+      "text": "鉴权服务",
+      "fontSize": 12,
+      "fill": "#EBF2FA"
+    },
+    {
+      "id": "quota",
+      "text": "配额服务",
+      "fontSize": 12,
+      "fill": "#EBF2FA"
+    },
+    {
+      "id": "aggregate",
+      "text": "响应汇聚",
+      "fontSize": 13,
+      "fill": "#E2F2E9"
+    },
+    {
+      "id": "client",
+      "text": "结果投递",
+      "fontSize": 12,
+      "fill": "#EBF2FA"
+    }
+  ],
+  "edges": [
+    {
+      "id": "auth-request",
+      "from": "gateway",
+      "to": "auth",
+      "text": "校验访问令牌",
+      "fontSize": 11
+    },
+    {
+      "id": "quota-request",
+      "from": "gateway",
+      "to": "quota",
+      "text": "读取限流配额",
+      "fontSize": 11
+    },
+    {
+      "id": "identity-result",
+      "from": "auth",
+      "to": "aggregate",
+      "text": "返回访问主体",
+      "fontSize": 11
+    },
+    {
+      "id": "quota-result",
+      "from": "quota",
+      "to": "aggregate",
+      "text": "返回剩余配额",
+      "fontSize": 11
+    },
+    {
+      "id": "send",
+      "from": "aggregate",
+      "to": "client",
+      "text": "下发接口响应",
+      "fontSize": 11
+    }
+  ]
+}

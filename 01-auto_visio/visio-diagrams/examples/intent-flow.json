@@ -1,0 +1,20 @@
+{
+  "schema": "visio.diagram/1.0",
+  "page": {"title": "集群加入联邦后的角色与状态", "titleFontSize": 16, "width": 7, "height": 6.8},
+  "layout": {"mode": "intent", "direction": "down", "parallel": [["manager","member"]]},
+  "nodes": [
+    {"id":"aggregate","text":"构建联邦","detail":"联邦聚合管理连接多个集群，并统一管理联邦内集群","fontSize":12,"detailFontSize":11},
+    {"id":"manager","text":"主节点","detail":"作为联邦管理者","fontSize":12,"detailFontSize":11},
+    {"id":"member","text":"成员节点","detail":"受主节点统一管控","fontSize":12,"detailFontSize":11},
+    {"id":"share","text":"全部节点共享资源","detail":"共享联邦内全部共用资源，为服务与数据的聚合共享提供基础环境","fontSize":12,"detailFontSize":11},
+    {"id":"independent","text":"集群独立运行","detail":"继续正常行动，不受联邦影响","fontSize":12,"detailFontSize":11}
+  ],
+  "edges": [
+    {"id":"management-role","from":"aggregate","to":"manager","text":"集群身份","role":"main"},
+    {"id":"membership-role","from":"aggregate","to":"member","text":"集群身份","role":"main"},
+    {"id":"govern","from":"manager","to":"member","text":"管控全部成员","role":"auxiliary"},
+    {"id":"manager-share","from":"manager","to":"share","role":"main"},
+    {"id":"member-share","from":"member","to":"share","role":"main"},
+    {"id":"leave","from":"share","to":"independent","text":"集群脱离联邦后","role":"main"}
+  ]
+}

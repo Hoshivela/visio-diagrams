@@ -1,0 +1,112 @@
+{
+  "schema": "visio.diagram/1.0",
+  "page": {
+    "title": "异常隔离与响应汇聚"
+  },
+  "layout": {
+    "direction": "right"
+  },
+  "nodes": [
+    {
+      "id": "ingress",
+      "text": "调用入口",
+      "fontSize": 12,
+      "bold": true,
+      "fill": "#EBF2FA"
+    },
+    {
+      "id": "identity",
+      "text": "身份核验",
+      "fontSize": 12,
+      "fill": "#EBF2FA"
+    },
+    {
+      "id": "limit",
+      "text": "流量评估",
+      "fontSize": 12,
+      "fill": "#EBF2FA"
+    },
+    {
+      "id": "snapshot",
+      "text": "风控快照",
+      "fontSize": 12,
+      "fill": "#FFF1D2"
+    },
+    {
+      "id": "normalize",
+      "text": "归一化配额结果",
+      "fontSize": 12,
+      "fill": "#EBF2FA"
+    },
+    {
+      "id": "reply",
+      "text": "响应汇聚与异常隔离",
+      "fontSize": 13,
+      "fill": "#E2F2E9"
+    },
+    {
+      "id": "delivery",
+      "text": "通知下游调用方",
+      "fontSize": 12,
+      "fill": "#EBF2FA"
+    }
+  ],
+  "edges": [
+    {
+      "id": "request-identity",
+      "from": "ingress",
+      "to": "identity",
+      "text": "读取身份声明",
+      "fontSize": 11
+    },
+    {
+      "id": "check-flow",
+      "from": "ingress",
+      "to": "limit",
+      "text": "提交流量评估",
+      "fontSize": 11
+    },
+    {
+      "id": "read-snapshot",
+      "from": "ingress",
+      "to": "snapshot",
+      "text": "查询风控快照",
+      "fontSize": 11
+    },
+    {
+      "id": "normalize-quota",
+      "from": "limit",
+      "to": "normalize",
+      "text": "为跨租户调用统一秒级请求配额与峰值限流策略",
+      "fontSize": 12
+    },
+    {
+      "id": "identity-reply",
+      "from": "identity",
+      "to": "reply",
+      "text": "回传校验状态",
+      "fontSize": 11
+    },
+    {
+      "id": "snapshot-reply",
+      "from": "snapshot",
+      "to": "reply",
+      "text": "返回风险标记",
+      "fontSize": 11
+    },
+    {
+      "id": "quota-reply",
+      "from": "normalize",
+      "to": "reply",
+      "text": "返回归一化配额",
+      "fontSize": 11
+    },
+    {
+      "id": "delivery-reply",
+      "from": "reply",
+      "to": "delivery",
+      "text": "发布审核响应",
+      "fontSize": 11
+    }
+  ]
+}

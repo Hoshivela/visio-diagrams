@@ -1,75 +1,42 @@
 ---
 name: visio-diagrams
-description: 规划并生成可编辑的 Visio 技术图，判断图型、重复结构与布局约束，并在关键关系不明确时澄清。用于架构、原理、网络拓扑、接口与流程制图；时序和泳道需求先核对专用生成能力，不宣称已支持。
+description: 将自然语言需求或业务数据绘制为可编辑的 Microsoft Visio 标准 VSDX，默认单画布，仅在用户明确授权时分页。用于流程图、架构图、关系图和横向或纵向免坐标泳道图。
+license: MIT
 metadata:
-  version: "0.2.0-dev.2"
+  version: "1.1.0"
+  author: Hoshivela
+  display_name: Visio 专业制图
+  display_name_en: Visio Diagrams
+  description_zh: 把业务需求绘制成可编辑的 Visio 图，默认单画布，用户明确授权后才分页。
+  description_en: Create editable Visio diagrams on one canvas by default; paginate only when explicitly authorized.
 ---
 
-# Visio 技术方案制图
+# Visio 制图
 
-交付可编辑的原生形状、文字和连接线，以及 PNG 预览；不能用整张位图冒充可编辑 Visio 图。本 skill 的默认风格来自两批用户素材，但新图的业务内容必须来自本次需求。
+用户明确提供分组结构和相对空间关系时，用 `layout.semantic` 表达阅读顺序、组内排列、组间关系、区域等跨度和边界对齐；尺寸、坐标、线路与标签由工具计算。具体字段见[输入格式：语义分组布局](references/input-format.md#语义分组布局)。
 
-## 优先使用所属图型的模板库
+本地运行需要 Windows x64、Python 3.11+、可测量的字体及基本流程模具。桌面验收需要已授权的桌面 Visio 和 `pywin32`，原生泳道还需要 `Pillow` 与跨职能流程模具。
 
-先确定具体图型，再检查本机 Visio 对应模板及模具库，优先使用语义匹配的库内母版形状。自绘是正常可用的补充方式，可用于定制、组合与版式适配，无需额外确认；选型时仍应先考虑模具元素，且自绘必须保持对应图型的形状和关系语义。外观近似不代表语义等价。
+从用户原文提取业务对象、顺序、条件、终止点和归属。首轮定下硬要求及交付格式。字号按指定交付尺寸验收；只有缺失信息会改变图意或交付条件时才追问。
 
-UML 必须先区分活动图、类图、时序图等类型，再使用该类型的形状与连接线。例如活动图使用初始节点、动作、决策/合并、分叉/汇合及终止节点；类图使用类、包及对应关系。常规流程图使用基本流程图库中的流程、判定、开始/结束等。不要混用常规流程图的开始/结束符号与 UML 活动图的初始/终止节点。布局、配色与字体可以沿用用户风格，但形状及关系语义由所选图型决定。
+1. 从宿主提供的本文件位置定位技能根目录。按 [安装与环境说明](README.md) 加载 `scripts/resolve-python.ps1` 并调用 `Resolve-VisioPython`，将结果保存在 `$python`，将当前包 `scripts/run.py` 的实际路径赋给 `$run`。已有可靠的解释器完整路径时可直接使用。首次使用或版本、环境、实际输出位置变化时，对实际输出目录执行 `run.py check core --output-dir <目录>`。需要桌面复核时选 `check desktop`，泳道选 `check swimlane`。需要原生导出时附加 `--probe-export pdf` 或 `--probe-export png`；满足复用条件时沿用已有环境检查结果。
+2. 用原文语言填写显示文字，用唯一 ID 关联对象，在工作目录保存 UTF-8 JSON。普通图优先用 `intent`，泳道图优先声明 `lanes` 和节点 `lane`。保留业务顺序、分支、分组和连接；只有用户给出硬坐标或固定画布时才写入相应约束。[结构、布局和路由字段](references/input-format.md)
+3. 从用户原文确定分页授权：未提分页或明确单页时，省略分页字段或设置 `page.splitPolicy="single_sheet"`，默认使用单个自然画布；明确允许自动分页时才设置 `page.splitPolicy="auto"`；明确指定页数时设置 `page.splitCount` 为 1～8 的整数。模型对图面大小、质量、字号或路由难度的判断不构成授权。无法完成单画布或指定页数时报告原因，不能自行改成分页或其他页数。自动分页的跨页连接采用配对引脚。将变量设为本次输入和**新输出**的完整路径：
 
-检查实际安装的模板、母版名称与可用性，不假定不同语言或版本的名称一致。库不可用时可以继续自绘，并在交付中简要说明；不能把自绘形状称为库内母版。
+   将 `$skill` 设为宿主实际加载的本 `SKILL.md` 完整路径。以下两行按图型选一行，受保护入口会先检查包、Skill 和输入版本，未知或不兼容时阻止生成：
 
-默认 Python 后端直接读取基本流程 VSSX 的母版部件，box、diamond、terminator 分别映射 Process、Decision、Start/End，连接线映射 Dynamic connector；ellipse 和 text 自绘。它不启动 Visio，但仍需本地模具资源；通过 `--stencil` 或 `-StencilPath` 指定不同安装路径。其他复杂母版拒绝生成，不静默换成矩形。需要旧 COM 路线时显式选择 `-Backend com`；该路线支持 page.stencilPath 与节点 master，并记录实际母版或自绘来源。没有完整 UML 母版自动映射，不能宣称已支持完整 UML 生成。
+   ```powershell
+   & $python.executable -E -B -X utf8 $run guarded --skill-file $skill core $spec $output
+   & $python.executable -E -B -X utf8 $run guarded --skill-file $skill swimlane $spec $output
+   ```
 
-## 先组织信息
+   定位双输入泳道沿用流程输入、泳道定义、输出的顺序：`& $python.executable -E -B -X utf8 $run guarded --skill-file $skill swimlane $spec $lanes $output`，其中 `$spec` 是定位流程 JSON、`$lanes` 是泳道定义 JSON。`$output` 始终指向本次新输出文件。
 
-每次制图先按 [图型与规划规则](references/diagram-planning.md) 判断表达尺度、重复结构和规则来源。关键缺失由 Agent 向用户澄清；图型推断是默认策略，不能自动升级成硬约束。业务关系不作静默让步，排版冲突采用最小范围的允许调整并记录理由。时序图、泳道图等先使用专用记法契约，再核对现成后端能力，不能套普通流程图后声称已支持。
+   `guarded` 已包含版本检查，通常不必再单独运行 `doctor`；如需独立诊断，使用 `run.py doctor --skill-file <实际加载的SKILL.md> --workflow core --input <输入.json>`，泳道将 `core` 换为 `swimlane`。遇到 `BLOCKED`、`UNKNOWN` 或 `INCOMPATIBLE` 时按回执处理原因，不能自动改用旧入口继续同一项被阻断的生成。仅找到安装目录的文件不能证明宿主实际加载身份。原 `core`、`swimlane` 和核心 CLI/API 保持兼容，不自动执行版本守卫。版本检查不替代环境检查、输入和质量验证。[版本与执行契约](docs/TOOL-VERSION-COMPATIBILITY.md)
 
-区分包含关系、调用方向、数据流和部署位置，不把相邻位置当成依赖关系。仅在缺失信息会改变图意时询问；局部缺失可用明确的“待确认”标记，不能自行补成事实。
-
-以下是缺省布局偏好，具体图型、局部结构及用户要求优先：
-- 总体架构：自上而下应用、平台、资源层；横向能力可放侧栏；先画容器，再画子模块。
-- 功能组成：父组件框内等距排列子功能，通常不加箭头。
-- 组件接口：主体居中，外部依赖在周围；外部边界可用虚线；每条箭头标明接口或数据，双向不同含义应拆成两条线。
-- 部署拓扑：按实际域、主机、集群分组，明确部署位置与通信方向；不可仅凭功能架构推导部署。
-- 常规流程：依据步骤、判断与回路绘制；优先使用基本流程图库的开始/结束及判定母版。确需自绘替代时，开始/结束使用 terminator 胶囊形框，判定使用 diamond，分支必须标注；UML 活动图按其自身记法选形状。素材尚未独立验证泳道及复杂流程风格，不宣称逐类复现。
-
-普通框形流程图的单线连接默认居中接入；其他 UML 图型依其专用记法。基本图元的连接规则：矩形接在对应边的中点，椭圆接在上下左右轴端，菱形判断框接在上、下、左、右四个顶点。水平主流程的节点中心和连线保持同一水平线，垂直主流程保持同一垂直线；分支或回路用正交折线接入相应中点或顶点。端点应真正胶合到形状，不能仅靠坐标看起来相接。避免连线偏接菱形斜边或偏离框边中心；UML 图如有明确的端口或记法要求，按该要求连接。
-
-阅读 [风格与证据](references/style.md)。制作中间 JSON 时阅读 [输入格式](references/schema.md)，使用 [示例](assets/example.json) 理解字段。脚本负责几何与原生对象生成，信息组织、换行与合理布局由制图者完成。
-
-多条连接线经过同一路径时，按 [成组排线规则](references/routing.md) 在 JSON 中指定 routeGroup 和走廊。脚本按线数与两端边长均分矩形边端点、生成等间距正交路径，检查规划线段重叠及非端点节点穿越；空间不足或通道冲突会拒绝生成，需调整布局。尚不自动识别任意共享路径，也不自动搜索全图空闲走廊。Python 后端为分数端口写入真实连接点；未规划的边使用指定端口之间的直线，不保证避障。COM 后端未规划的边由 Visio 自动路由，也不在无重叠保证范围内。
-
-路径选择应在合法端点、不穿节点和不重叠的前提下尽量减少转折。脚本支持单个独立矩形节点对的有限布局优化：开启 optimizeLayout 后，在 maxShift 范围内移动指定端点节点，联合分配投影交集内的端点，寻找零转折平行直线，并优先选择检查到的可行候选中移动最少者；无可行直连则回退指定通道。尚未实现全图联合布局、一般最少转折搜索或节点多关联关系重排，不能扩大声明为任意图自动优化。
-
-统一设置、人工锁定及降级交付状态见 [配置与约束](references/configuration.md)。降级结果必须明确说明优化失败原因，不能与完整通过混淆。
-
-## 生成
-
-需要有限微调、同向传播或长纵向流程两列折排时，使用 [局部布局模式](references/local-layout.md)，在 JSON 中设置 localLayout。支持限定顺序与累计位移的局部改进、显式主路径的两列重排和全线路有界网格搜索；不要求全局最优。保留连接关系，输出移动记录与实际路径验收。现在支持显式 parent 的原生嵌套容器、派生边界和矩形共享端口；设置 routing.spreadPorts=true、routeAttempts 和 channelLanes 时可做有界架构排线。泳道、任意复杂 UML 端口与全图最优布局仍未支持。详见 [容器与架构排线](references/containers-routing.md)。
-
-需要自动解算节点位置与线路时，可使用实验性 [Archify 适配路径](references/archify.md) 和 render-archify-visio.ps1：逻辑列/分组输入 → Archify 解算 → 全部导入线路独立检查 → Visio 原生生成。已验证矩形分支工作流；复杂回路未收敛，UML/丰富内容未映射，不能称为通用全图最优布局器。手写几何或局部节点优化仍使用下述入口。
-
-默认生成只需 Python 3（标准库）和基本流程 VSSX 资源，不需要 COM 或启动 Office。VSSX 默认定位本机 Office16 的中文基本流程模具，不随 skill 分发；缺失时传入合法可用资源路径，不能声称完全没有 Office 资源依赖。PowerShell 包装入口兼容 Windows PowerShell 5.1，也可使用可用的 PowerShell 7。COM 生成及真实打开验收另需已许可桌面 Visio。脚本只创建新输出，拒绝覆盖现有目标。详见 [Python 后端与证据边界](references/python-backend.md)。
-
-```powershell
-python -X utf8 scripts/render_native.py assets/folded-flow-example.json C:\work\diagram.vsdx
-# Windows 包装入口，默认也是 Python；选择旧后端另加 -Backend com
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/render-visio.ps1 -SpecPath assets/folded-flow-example.json -OutputPath C:\work\diagram.vsdx
-```
-
-实际使用时把命令路径替换成 skill 与输出的绝对路径。输出目录需在当前授权的可写范围。原生容器示例使用 assets/nested-architecture-example.json；子节点必须显式声明 parent，容器的几何由成员反算。旧 assets/example.json 等视觉边界示例仍使用显式 COM，不能把位置重叠当成成员关系。COM 权限是否可用必须在当前宿主确认，不能把 DSH 的会话权限经验当成本机通用限制。未做真实打开验收时明确注明未验收。
-
-Python 默认生成 .vsdx、.planned.json 和 .validation.json；报告的 GENERATED 只代表生成与离线包检查成功，Visio 验收与视觉审查各自为 NOT_RUN。PNG 需使用真实 Visio 导出，不能把 Pillow 几何预览冒充 Visio 渲染。COM 旧入口仍输出 PNG 与自己的验收报告。先完成图意与布局，再生成；修订时选择新输出文件名。文件存在不等于验收通过。
-
-彩色填充默认开启。JSON 的 page.colorFill 可设为 true / false；命令行 -ColorFill on / off 可覆盖该设置，默认 spec 表示遵循 JSON。关闭后所有节点填充为白色，保留黑字、边线及箭头，确保黑白打印仍能辨识图意。按用户选择输出，不靠颜色单独表达判断结果。
-
-## 验收
-
-查看 PNG：文字完整、不重叠，模块层次明确，连接线不穿过无关节点，标签不会遮住线；按最终 Word 插图尺寸检查可读性。脚本的文本容量估计只是预警，不能替代视觉检查。
-
-对于基本流程图，使用 fromPort / toPort 显式指定框边中点或菱形顶点；其他图型不得套用这项规则替代专用验收。放大检查箭头尖端与主流程是否居中对齐。未指定端口时中心动态胶合的自动路由不保证端点总在这些位置；出现偏接时须调整端口或布局并重新验证，不能仅凭胶合数量通过就交付。
-
-Python 的 validation.json 是离线证据，不能把其中 structure.PASS 描述成 Visio 验收。用 scripts/validate-vsdx.ps1 对照 planned.json 真实打开输出，另写 .visio-validation.json，检查形状数量、文字、实际字号、路线顶点与代表节点移动后的胶合位移；可通过 -PreviewPath 导出 PNG。该报告不证明业务关系正确，不证明所有节点移动后路由仍理想，也不能替代最终插入尺寸下的视觉审查。默认保留输入字号；空间不足优先改布局或拆图，不自动缩字。
-
-对于修改现有图，先复制为新文件并检查页、分组、母版和连接关系。当前生成脚本不支持导入保留这些结构，不得用重画替代无损修改。执行原生修改应另外实现并验证。
-
-交付时链接 .vsdx 与预览，说明采用的图型、需要确认的业务假设与未验证项。skill 自身的本机实测范围见 [风格与证据](references/style.md)。
+4. `guarded` 的 stdout 是 JSON 包装：`compatibility` 为预检，`status=EXECUTED` 只表示子流程已执行，并不表示生成或交付成功；实际结果读取 `receipt` 和 `exit_code`。`status=BLOCKED` 时未调用生成器。直接使用旧入口时 stdout 就是短摘要（上限 2,048 字节）。重点查看短摘要的 `status`、`action_directive`、`retry_allowed`、`split_count`、`artifacts`（或触顶时的 `best_artifacts`）及 `session` 剩余配额。需要查看局部对象或跨图引脚（如 `P1`）详情时，用 `run.py inspect --report <报告路径> --ids P1,e08` 查询（只读查询不扣配额）。[运行和检查步骤](README.md#运行进度和重试)
+5. **跨调用止损硬规则**：工具在输出目录启用会话账本保护（15 分钟活跃窗口内**最多 4 次生成调用、单次上限 90 秒、累计总上限 240 秒**）。
+   - 只有当前终稿 `gate_status=PASS` 且 `action_directive=DELIVER` 时才能正式交付，随即停止重排。完整回执的 `deliveryGate` 标明最终文件 SHA-256 和五组门禁；多份分图另核对跨页关系。
+   - 普通单画布首次搜索在完整回执的 `earlyAcceptance` 中记录首个候选的门禁决定。有剩余候选且当前候选通过时，发布已检查的原件。相同请求再次命中会话账本时，短回执的 `mechanism=REPEAT_REQUEST_GUARD` 表示找到了同一批已核对的历史文件；打开 `best_artifacts` 所列完整回执查看当时的验收证据。本次命中没有重新运行桌面门禁。
+   - 正交连接线可交叉。每个交点须在 Visio 重开后验证一条线跳过、另一条线连续，并核对胶合。不同业务线分轨并保持净距。转折、长度、绕行与交叉数用于比较合法候选。
+   - `FAIL` 查看具体缺陷和位置，仅在还有重试额度时修复并完整复验。`UNKNOWN` 进入补证，可用 `run.py gate 原始输入.json 终稿.vsdx` 对单文件重新启动桌面检查，同时传入原交付尺寸、字号和适用的定位泳道定义。`retry_allowed=false` 或 `QUOTA_LOCKED` 时停止重画。历史产物可用于定位待核文件，交付前必须复查实际文件。补证仍有缺口时如实报告。

@@ -1,4 +1,4 @@
 interface:
-  display_name: "Visio 技术方案制图"
-  short_description: "依据个人图例风格生成可编辑的中文 Visio 架构、功能和接口图并检查预览"
-  default_prompt: "使用 $visio-diagrams 将我的技术需求整理为可编辑的 Visio 图，并生成预览。"
+  display_name: "Visio 技术制图"
+  short_description: "把自然语言业务需求绘制成可编辑的 Visio 图，并核对布局与连线"
+  default_prompt: "使用 $visio-diagrams 根据我的需求和样式要求绘制可编辑的 Visio 图。"

@@ -9,3 +9,9 @@ scripts/vsdxtest-*/
 # Generated Visio installer bundles and their sidecar checksums
 visio-diagrams-v*.zip
 visio-diagrams-v*.zip.sha256
+
+# Local build outputs and execution state
+/build/
+.pytest_cache/
+.visio-session.json
+.visio-layout-search/

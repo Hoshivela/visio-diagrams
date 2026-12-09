@@ -1,0 +1,36 @@
+{
+  "schema": "visio.diagram/1.0",
+  "page": {"title": "联邦环境中的服务运行支撑", "titleFontSize": 16, "width": 10.5, "height": 7.2},
+  "layout": {
+    "mode": "intent",
+    "direction": "right",
+    "groups": [
+      {"id": "domain", "title": "联邦与服务发现", "members": ["federation", "service", "directory"]},
+      {"id": "ability", "title": "服务管理与能力编排", "members": ["dependency", "unified", "compose"]},
+      {"id": "runtime", "title": "发布、寻址与运行调度", "members": ["container", "dispatch", "host"]}
+    ],
+    "order": [["container","dispatch","host"]]
+  },
+  "nodes": [
+    {"id": "federation", "text": "联邦集群管理", "detail": "聚合多个单集群，构建联邦环境", "fontSize": 12, "detailFontSize": 11},
+    {"id": "service", "text": "全域服务管理", "detail": "注册发现全域服务，支持联邦内跨域访问", "fontSize": 12, "detailFontSize": 11},
+    {"id": "directory", "text": "全域服务目录", "detail": "接收全域服务注册请求", "fontSize": 12, "detailFontSize": 11},
+    {"id": "dependency", "text": "服务数据依赖管理", "detail": "管理数据依赖，支持向服务挂载依赖", "fontSize": 12, "detailFontSize": 11},
+    {"id": "unified", "text": "基于大数据的服务统一管理", "detail": "调度、安装部署并统一管理前台软件与后台服务", "fontSize": 12, "detailFontSize": 11},
+    {"id": "compose", "text": "服务能力编排", "detail": "为服务标注能力，提供全部能力供用户按任务选取、编排为综合服务能力包。按能力与服务映射聚合服务，集成统一访问接口", "fontSize": 12, "detailFontSize": 11},
+    {"id": "container", "text": "容器级服务调度", "detail": "运行调度与状态监控，支撑动态伸缩、负载均衡和高可用", "fontSize": 12, "detailFontSize": 11},
+    {"id": "dispatch", "text": "全域服务调度", "detail": "统一目录管理、跨域发布与数据同步，提供寻址和路由能力", "fontSize": 12, "detailFontSize": 11},
+    {"id": "host", "text": "主机级服务调度", "detail": "请求调度与状态监控，支持远程调用", "fontSize": 12, "detailFontSize": 11}
+  ],
+  "edges": [
+    {"id":"environment","from":"federation","to":"service","text":"联邦环境","role":"main"},
+    {"id":"catalog-request","from":"service","to":"directory","text":"服务注册","role":"main"},
+    {"id":"foundation","from":"federation","to":"unified","text":"环境支撑","role":"auxiliary"},
+    {"id":"mount","from":"dependency","to":"unified","text":"数据依赖","role":"main"},
+    {"id":"link-services","from":"unified","to":"compose","text":"规范服务","role":"main"},
+    {"id":"register","from":"unified","to":"dispatch","text":"注册寻址","role":"auxiliary"},
+    {"id":"address","from":"dispatch","to":"unified","text":"寻址支持","role":"feedback"},
+    {"id":"container-register","from":"container","to":"dispatch","text":"注册寻址","role":"main"},
+    {"id":"host-register","from":"host","to":"dispatch","text":"注册寻址","role":"auxiliary"}
+  ]
+}
