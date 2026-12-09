@@ -16,7 +16,7 @@ visio-diagrams 将自然语言制图需求交给 AI Agent 整理为结构化输�
 
 ## 安装条件
 
-需要 Windows x64、Python 3.11 或更新版本、能够覆盖图中文字的字体，以及本机可读取的 Visio 基本流程图模具 `BASFLO_M.VSSX`。桌面打开、编辑、保存、重开与导出验证需要可用的 Microsoft Visio 和 `pywin32`；原生泳道还需要 `Pillow` 和跨职能流程图模具 `XFUNC_M.VSSX`。模具、字体和 Visio 不随源码分发。完整说明见 [Skill 安装与使用](01-auto_visio/agent-trial/standard-skill/README.md)。
+需要 Windows x64、Python 3.11 或更新版本、能够覆盖图中文字的字体，以及本机可读取的 Visio 基本流程图模具 `BASFLO_M.VSSX`。桌面打开、编辑、保存、重开与导出验证需要可用的 Microsoft Visio 和 `pywin32`；原生泳道还需要 `Pillow` 和跨职能流程图模具 `XFUNC_M.VSSX`。模具、字体和 Visio 不随源码分发。完整调用步骤见 [SKILL.md](SKILL.md) 和本页说明。
 
 根目录包含与本源码构建对应的标准 Skill。可将整个仓库放入支持 Agent Skills 的宿主发现目录，在新会话中调用 `visio-diagrams`；也可按宿主要求安装下述构建包。WorkBuddy 使用单独构建的 WorkBuddy 包。
 

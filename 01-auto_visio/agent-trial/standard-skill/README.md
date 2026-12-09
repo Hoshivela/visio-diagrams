@@ -1,5 +1,7 @@
 # Visio 制图工具 v1.1.0
 
+> 本文件也是源码打包模板。`references/fonts.md`、`docs/` 和 `LICENSE` 在构建出的完整 Skill 目录中提供；请以构建包中的相对链接为准。
+
 在 Windows x64 本地生成可编辑的标准 VSDX。默认单画布，只有用户明确授权才分页。安装时保留完整的 `visio-diagrams` 目录，可放在有空格和中文的路径下。产品及 Skill 版本为 1.1.0，内核 1.5.0rc16；本研发基线可从源码构建。[版本变化](CHANGELOG.md) · [Python 迁移记录](references/python-migration.md)
 
 ## 安装和首次制图
