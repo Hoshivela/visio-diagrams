@@ -1,17 +1,8 @@
+mcp/cli/engine/runtime/
+*.whl
+*.zip
+*.exe
+*.dll
+*.pyd
+*.pyc
 __pycache__/
-*.py[cod]
-.venv/
-dist/
-.verification/
-scripts/tmp*/
-scripts/vsdxtest-*/
-
-# Generated Visio installer bundles and their sidecar checksums
-visio-diagrams-v*.zip
-visio-diagrams-v*.zip.sha256
-
-# Local build outputs and execution state
-/build/
-.pytest_cache/
-.visio-session.json
-.visio-layout-search/

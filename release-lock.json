@@ -1,0 +1,42 @@
+{
+  "identity": {
+    "candidate": "2.6.0",
+    "assembly": "2.6.0.4"
+  },
+  "frozen": {
+    "name": "2.6.0-WINDOWS-X64-MCP.zip",
+    "bytes": 15362942,
+    "sha256": "882215b72d1b6bea85bd919aa64ddc7842df331b45c2defd9b3745a155d57fe1",
+    "files": 914,
+    "entries": 913,
+    "manifest_sha256": "4978d289868bfb90928c5ce7ffab0b4055d24b193d0f4914042a4c2eefe068fb",
+    "cli_files": 907
+  },
+  "tools": {
+    "name": "tools.json",
+    "bytes": 16729,
+    "sha256": "f9ca203b6c553d0194f8c65564e29ca0c5f275dbf6760b6d31e82c7b7c6642d7",
+    "count": 6
+  },
+  "inputs": {
+    "version.json": "6a1bb34746739112c898ac599d7790a2dd90ae1309f90c7beb9d6ae72e11bca6",
+    "build.py": "4c144c2d58f1ac420a321da147a83c553f5dabf436bf7ce293568a60ff4b76e9",
+    "build.ps1": "e68ccd3ea6d2b5a2a43793452f434bcc5373cad9425d009fb1119e67ec17305b",
+    "使用说明.txt": "dfb4b20c7bc93363ee63998a3bef3bf30810e2066742e43422f4b176f2622d45",
+    "rules/cli.sha256": "b391e7c6d4424f9f1c272d7dcfe9938f7f54e0a7fd31564f8500457f108e3f79",
+    "rules/tools-252.json": "f73c9fb1b4f1201924eafba31a6000bae4c9379a64215d3efcc116c11e8f66de",
+    "installer/setup.manifest": "38a2f3f32b49e4133ef0bafa959cd2b74eabf3920493d6754dfd051e5cb091a4",
+    "automation/restore.py": "b8a78debe6d7a78638e2e975183195bcb0c4df286988d4f0d48a9528c9b5ddc4",
+    "automation/package.py": "4d68ead36d4f81380c28f08c7b3958d672a89fc99712e18a30ff0da0661d0881",
+    "automation/preflight.py": "b7368893d570ce128349e9357f08d29cd2d6b139ed97ff49f80d610d8f2f4a1e",
+    "automation/regenerate.py": "eb4c1db3a8c3b14f3eb22bf6d0028c73dcb6e3485cc74e066070ce9d8526aea0",
+    "automation/runtime.lock.json": "2bc14145506b6fe4f1dbd277f3e6ff4ad84ed67896f5a0aef6d0b72170518d72",
+    "automation/resources.ps1": "38858c29fa49618cafc537a6d6c81c775e2621312ae581e826e6b91faaf2a612",
+    "automation/build-offline.ps1": "cc893a91fa90484a59e457a9974d349c6af2e5f1a5526e0d0f84ea152c69f790",
+    "installer/Package.cs": "cc311887c19366ef5ae3295418867cc63eb0444befbffdf5e9821163d822cd4d",
+    "installer/Store.cs": "9f59e7aee23fa3a4cf1f345d244d6410ef9328d50d241c7e6044a3179a9e37ae",
+    "installer/Hosts.cs": "a310a11a6bf56267b8291689b8b412f9c30fc4ca68c06e889c6713af18ff0983",
+    "installer/Window.cs": "b778fa132f27a9142d963cde855ab86103892f826c169a9ce338d6a447fcd421",
+    "installer/Vc.cs": "b0cca4a161f5dd447fd6a6a2adbb3365b9697b8f65fadaf6d4d3b25f047cb051"
+  }
+}

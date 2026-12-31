@@ -1,0 +1,51 @@
+name: Build Windows x64 offline
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.14.3'
+          architecture: x64
+      - name: Assemble and verify
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Write-Host "commit=$env:GITHUB_SHA run=$env:GITHUB_RUN_ID attempt=$env:GITHUB_RUN_ATTEMPT pwsh=$($PSVersionTable.PSVersion)"
+          $save = Join-Path $env:RUNNER_TEMP 'verified'
+          & ./automation/build-offline.ps1 -Output $save
+          if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
+          $expected = 'visio-diagrams-2.6.0-windows-x64-offline.zip','SHA256SUMS.txt'
+          foreach ($n in $expected) {
+            $f = Get-Item -LiteralPath (Join-Path $save $n) -ErrorAction Stop
+            if ($f.Length -eq 0 -or $f.PSIsContainer -or $f.LinkType) { throw 'Output invalid' }
+          }
+          $hash = (Get-FileHash (Join-Path $save $expected[0]) -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-Content (Join-Path $save $expected[1]) -Raw).Trim() -cne "$hash  visio-diagrams-2.6.0-windows-x64-offline.zip") { throw 'Digest mismatch' }
+          Write-Host "VERIFIED installer_sha256=$hash bytes=$((Get-Item (Join-Path $save $expected[0])).Length)"
+
+      - name: Exercise exact Setup payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $product = Join-Path $env:RUNNER_TEMP 'verified/visio-diagrams-2.6.0-windows-x64-offline.zip'
+          python -I -B -X utf8 -u ./automation/preflight.py $product
+          if ($LASTEXITCODE -ne 0) { throw 'Preflight failed' }
+      - name: Upload verified Windows media
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visio-diagrams-2.6.0-windows-x64-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/verified/visio-diagrams-2.6.0-windows-x64-offline.zip
+            ${{ runner.temp }}/verified/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

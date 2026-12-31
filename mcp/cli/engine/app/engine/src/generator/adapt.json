@@ -1,0 +1,46 @@
+{
+ "visio_core.text_layout": {
+  "sha256": "5f1cfa660e72995e370af1d15a28f6d8aab43a0db6a0bd60575b779e53693d77",
+  "edits": [
+   [
+    "import ctypes\r\nfrom ctypes import wintypes",
+    "from portable import PortableFont as WindowsFont"
+   ],
+   [
+    "class WindowsFont:\r\n    def __init__(self, family):\r\n        # Configuration names the installed family so Visio and SVG can select it too.\r\n        if os.name != \"nt\":\r\n            raise GenerationError(\"WINDOWS_REQUIRED\", \"Text measurement requires Windows GDI\", FONT_PATH)\r\n        if not isinstance(family, str) or not family.strip() or any(c in family for c in '\"\\r\\n\\t'):\r\n            raise GenerationError(\"INVALID_FONT\", f\"Invalid Windows font family name: {family!r}\", FONT_PATH)\r\n        self.requested = family.strip()\r\n        self.family = self.requested\r\n        self.aliases = ()\r\n        self.gdi = ctypes.WinDLL(\"gdi32\")\r\n        self.bind(\"CreateCompatibleDC\", wintypes.HDC, wintypes.HDC)\r\n        self.bind(\"DeleteDC\", wintypes.BOOL, wintypes.HDC)\r\n        self.bind(\"CreateFontW\", wintypes.HFONT, *([ctypes.c_int] * 5), *([wintypes.DWORD] * 8), wintypes.LPCWSTR)\r\n        self.bind(\"SelectObject\", wintypes.HGDIOBJ, wintypes.HDC, wintypes.HGDIOBJ)\r\n        self.bind(\"DeleteObject\", wintypes.BOOL, wintypes.HGDIOBJ)\r\n        self.bind(\"GetTextFaceW\", ctypes.c_int, wintypes.HDC, ctypes.c_int, wintypes.LPWSTR)\r\n        self.bind(\"GetFontData\", wintypes.DWORD, wintypes.HDC, wintypes.DWORD, wintypes.DWORD,\r\n                  ctypes.c_void_p, wintypes.DWORD)\r\n        self.bind(\"GetTextExtentPoint32W\", wintypes.BOOL, wintypes.HDC, wintypes.LPCWSTR,\r\n                  ctypes.c_int, ctypes.POINTER(wintypes.SIZE))\r\n        self.bind(\"GetGlyphIndicesW\", wintypes.DWORD, wintypes.HDC, wintypes.LPCWSTR,\r\n                  ctypes.c_int, ctypes.POINTER(wintypes.WORD), wintypes.DWORD)\r\n        self.dc = None\r\n        self.faces = {}\r\n        self.measure = lru_cache(maxsize=8192)(self._measure)\r\n        self.check_glyphs = lru_cache(maxsize=2048)(self._check_glyphs)\r\n\r\n    def bind(self, name, result, *arguments):\r\n        method = getattr(self.gdi, name)\r\n        method.restype = result\r\n        method.argtypes = arguments\r\n\r\n    def __enter__(self):\r\n        self.dc = self.gdi.CreateCompatibleDC(None)\r\n        if not self.dc:\r\n            raise GenerationError(\"FONT_MEASUREMENT_FAILED\", \"Unable to open a Windows GDI device context\", FONT_PATH)\r\n        try:\r\n            with self.select(11, False):\r\n                actual = self.selected_name()\r\n                english, aliases = self.family_names()\r\n                aliases.add(actual)\r\n                if not actual or self.requested.casefold() not in {name.casefold() for name in aliases}:\r\n                    raise GenerationError(\"FONT_MISSING\",\r\n                                          f\"Font {self.requested!r} is unavailable. Install it in Windows Fonts or use --font-family.\",\r\n                                          FONT_PATH, substituted=actual)\r\n                # The Windows family name in English is a portable Visio NameU.\r\n                self.family = english or actual\r\n                self.aliases = tuple(sorted(aliases | {self.family}))\r\n        except BaseException:\r\n            self.__exit__(None, None, None)\r\n            raise\r\n        return self\r\n\r\n    def selected_name(self):\r\n        face = ctypes.create_unicode_buffer(128)\r\n        if not self.gdi.GetTextFaceW(self.dc, len(face), face):\r\n            raise GenerationError(\"FONT_MEASUREMENT_FAILED\",\r\n                                  f\"Unable to identify the selected font for {self.requested!r}\", FONT_PATH)\r\n        return face.value\r\n\r\n    def family_names(self):\r\n        # OpenType name ID 1 is the Win32 family. Localized names from this face\r\n        # are valid aliases, while typographic group names may include other faces.\r\n        table = int.from_bytes(b\"name\", \"little\")\r\n        length = self.gdi.GetFontData(self.dc, table, 0, None, 0)\r\n        if not 6 <= length < 1024 * 1024:\r\n            return None, set()\r\n        data = ctypes.create_string_buffer(length)\r\n        if self.gdi.GetFontData(self.dc, table, 0, data, length) != length:\r\n            return None, set()\r\n        raw = data.raw\r\n        _, count, string_start = unpack_from(\">HHH\", raw)\r\n        names = set()\r\n        english = None\r\n        for offset in range(6, min(6 + 12 * count, length - 11), 12):\r\n            platform, _, language, name_id, size, relative = unpack_from(\">6H\", raw, offset)\r\n            start = string_start + relative\r\n            if platform not in (0, 3) or name_id != 1 or not size or start + size > length:\r\n                continue\r\n            name = raw[start:start + size].decode(\"utf-16-be\", errors=\"replace\")\r\n            names.add(name)\r\n            if platform == 3 and language == 0x0409:\r\n                english = name\r\n        return english, names\r\n\r\n    def __exit__(self, *_):\r\n        self.gdi.DeleteDC(self.dc)\r\n        for handle in self.faces.values():\r\n            self.gdi.DeleteObject(handle)\r\n        self.measure.cache_clear()\r\n        self.check_glyphs.cache_clear()\r\n\r\n    @contextmanager\r\n    def select(self, points, bold):\r\n        pixels = max(1, round(points * DPI / 72))\r\n        key = (pixels, bold)\r\n        new_face = key not in self.faces\r\n        if new_face:\r\n            handle = self.gdi.CreateFontW(-pixels, 0, 0, 0, 700 if bold else 400,\r\n                                          0, 0, 0, 1, 0, 0, 0, 0, self.family)\r\n            if not handle:\r\n                raise GenerationError(\"FONT_MEASUREMENT_FAILED\", f\"Unable to select {self.family!r} at {points} pt\", FONT_PATH)\r\n            self.faces[key] = handle\r\n        previous = self.gdi.SelectObject(self.dc, self.faces[key])\r\n        if not previous:\r\n            raise GenerationError(\"FONT_MEASUREMENT_FAILED\", f\"Unable to select {self.family!r}\", FONT_PATH)\r\n        try:\r\n            if new_face and self.aliases:\r\n                actual = self.selected_name()\r\n                if actual.casefold() not in {name.casefold() for name in self.aliases}:\r\n                    raise GenerationError(\"FONT_MISSING\",\r\n                                          f\"Font {self.family!r} is unavailable at {points} pt for the requested style\",\r\n                                          FONT_PATH, substituted=actual)\r\n            yield\r\n        finally:\r\n            self.gdi.SelectObject(self.dc, previous)\r\n\r\n    def _measure(self, text, points, bold):\r\n        poll()\r\n        if not text:\r\n            return 0.0, self.measure(\"Ag\", points, bold)[1]\r\n        size = wintypes.SIZE()\r\n        with self.select(points, bold):\r\n            units = len(text.encode(\"utf-16-le\")) // 2\r\n            if not self.gdi.GetTextExtentPoint32W(self.dc, text, units, ctypes.byref(size)):\r\n                raise GenerationError(\"FONT_MEASUREMENT_FAILED\", f\"Unable to measure {text!r}\", FONT_PATH)\r\n        # Leave a small margin for Visio's paragraph and glyph rasterization.\r\n        return size.cx / DPI * 1.05, size.cy / DPI * 1.04\r\n\r\n    def _check_glyphs(self, text, points, bold):\r\n        characters = \"\".join(dict.fromkeys(c for c in text if not c.isspace()))\r\n        if not characters:\r\n            return None\r\n        units = len(characters.encode(\"utf-16-le\")) // 2\r\n        with self.select(points, bold):\r\n            glyphs = (wintypes.WORD * units)()\r\n            result = self.gdi.GetGlyphIndicesW(self.dc, characters, units, glyphs, 1)\r\n            if result == 0xFFFFFFFF:\r\n                raise GenerationError(\"FONT_MEASUREMENT_FAILED\", \"Unable to check required glyphs\", FONT_PATH)\r\n        position = 0\r\n        for c in characters:\r\n            count = 2 if ord(c) > 0xffff else 1\r\n            if glyphs[position] == 0xffff:\r\n                return c\r\n            position += count\r\n        return None\r\n\r\n\r\n",
+    ""
+   ]
+  ],
+  "derived": "4a0f82ed927f694cf247388e237cb4072e275adff307a6e2aa0ba533da2307c3"
+ },
+ "visio_core._layout_model.measurement": {
+  "sha256": "811d3f908bcb758908a0250c901f02e6871524df9a45efdded6b5e432eaa1369",
+  "edits": [
+   [
+    "\"Windows GDI / GetTextExtentPoint32W\"",
+    "\"Pillow / FreeType 720 dpi\""
+   ]
+  ],
+  "derived": "8bab007f9d6a329d19e6d1eca30baea587a48052cd4c9a37f62b44b6a8219408"
+ },
+ "visio_core._layout_render.routing_adapter": {
+  "sha256": "cae7e3a6f57db4069dc6262f35c8c4cead8d2ed1b12616854908c3c07e83504d",
+  "edits": [
+   [
+    "\"existing Windows GDI\"",
+    "\"Pillow / FreeType 720 dpi\""
+   ]
+  ],
+  "derived": "f0f0ca39964f2dfa070f640aba14e92bfbc00f687fe4e4b483b95021a764c4ec"
+ },
+ "visio_core._request.p_adapter": {
+  "sha256": "730edc7801790cca2225041a575d78e31e5ee780c8ac0f87925bd5bb0607847d",
+  "edits": [
+   [
+    "FontContext(\"Microsoft YaHei\", n[\"fontSize\"])",
+    "FontContext(__import__(\"fontset\").family(), n[\"fontSize\"])"
+   ]
+  ],
+  "derived": "a5232317eed361cf4edd07e5ea7a4377a3bf136d4d94013ffc2f8b12f552824a"
+ }
+}

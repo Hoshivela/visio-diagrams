@@ -1,0 +1,8 @@
+{
+ "platform":"windows-x64",
+ "scope":"Windows x64 offline runtime inputs",
+ "sources":[
+  {"name":"python-3.14.3-embed-amd64.zip","page":"https://www.python.org/downloads/release/python-3143/","url":"https://www.python.org/ftp/python/3.14.3/python-3.14.3-embed-amd64.zip","sha256":"ad4961a479dedbeb7c7d113253f8db1b1935586b73c27488712beec4f2c894e6"},
+  {"name":"pillow-12.2.0-cp314-cp314-win_amd64.whl","page":"https://pypi.org/project/pillow/12.2.0/","metadata":"https://pypi.org/pypi/pillow/12.2.0/json","sha256":"4e6c62e9d237e9b65fac06857d511e90d8461a32adcc1b9065ea0c0fa3a28150"}
+ ]
+}
